@@ -1,0 +1,17 @@
+version: "3.9"
+
+services:
+
+  web:
+    build: .
+    ports:
+      - "5000:5000"
+    volumes:
+      - .:/app
+    command: python app.py
+
+  loader:
+    build: .
+    volumes:
+      - .:/app
+    command: python api_loader.py

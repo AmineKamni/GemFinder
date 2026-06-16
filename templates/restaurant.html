@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ restaurant['name'] }}</title>
+</head>
+
+<body>
+
+<a href="/">← Back</a>
+
+<h1>{{ restaurant['name'] }}</h1>
+<h2>Why this is a hidden gem</h2>
+
+<pre>{{ summary }}</pre>
+<h2>Reviews</h2>
+
+{% for r in reviews %}
+    <p>• {{ r['review_text'] }}</p>
+{% endfor %}
+<p>Rating: {{ restaurant['rating'] }}</p>
+<p>Reviews: {{ restaurant['review_count'] }}</p>
+<p>Sentiment: {{ "%.2f"|format(restaurant['sentiment_score']) }}</p>
+<p>Gem Score: {{ "%.2f"|format(restaurant['hidden_gem_score']) }}</p>
+
+<hr>
+
+<h2>Reviews</h2>
+
+{% for r in reviews %}
+    <p>• {{ r['review_text'] }}</p>
+{% endfor %}
+
+</body>
+</html>

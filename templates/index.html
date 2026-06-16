@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Hidden Gems</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            max-width: 900px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        .card {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>🏆 Hidden Gem Restaurants</h1>
+
+<form method="GET">
+    <input type="text"
+       name="q"
+       placeholder="Search city or restaurant..."
+       value="{{ search_query or '' }}">
+    <button>Search</button>
+</form>
+
+<br>
+
+{% if restaurants %}
+<h2 Restaurants Map</h2>
+
+<div id="map" style="height: 400px; margin-bottom: 20px;"></div>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+    
+    var map = L.map('map').setView([34.020882, -6.841650], 6);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap'
+    }).addTo(map);
+
+    var markers = [];
+
+    {% for r in restaurants %}
+        {% if r['lat'] is not none and r['lon'] is not none %}
+            var marker = L.marker([{{ r['lat'] | float }}, {{ r['lon'] | float }}])
+                .addTo(map)
+                .bindPopup("{{ r['name'] | replace('"','') }}");
+            markers.push(marker);
+        {% endif %}
+    {% endfor %}
+
+    // Zoom to fit all markers if any exist
+    if (markers.length > 0) {
+        var group = L.featureGroup(markers);
+        map.fitBounds(group.getBounds().pad(0.2));
+    }
+
+    </script>
+    {% for r in restaurants %}
+    <div class="card">
+
+        <h2>
+            <a href="/restaurant/{{ r['id'] }}">
+                {{ r['name'] }}
+            </a>
+        </h2>
+
+        <p>Rating: {{ r['rating'] }}</p>
+        <p>Reviews: {{ r['review_count'] }}</p>
+        <p>Sentiment: {{ "%.2f"|format(r['sentiment_score']) }}</p>
+        <p>Gem Score: {{ "%.2f"|format(r['hidden_gem_score']) }}</p>
+
+    </div>
+    {% endfor %}
+
+{% else %}
+    <p>No results found.</p>
+{% endif %}
+
+</body>
+</html>
